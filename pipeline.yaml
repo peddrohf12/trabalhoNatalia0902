@@ -1,0 +1,47 @@
+name: Auditoria de Qualidade
+
+on: [push, pull_request]
+
+jobs:
+  qualidade_software:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout (Action Oficial)
+        uses: actions/checkout@v4
+
+      - name: 2. Verificar Existencia da Pasta src
+        run: |
+          if [ -d "src" ]; then
+            echo "✅ Pasta src encontrada!"
+          else
+            echo "❌ ERRO: A pasta src não foi encontrada na raiz do projeto."
+            exit 1
+          fi
+
+      - name: 3. Verificar Caminho do CSS
+        run: |
+          if [ -f "src/css/style.css" ]; then
+            echo "✅ Arquivo CSS está no local correto!"
+          else
+            echo "❌ ERRO: Arquivo style.css não encontrado em src/css/"
+            exit 1
+          fi
+
+      - name: 4. Linting Profissional (HTMLHint)
+        uses: htmlhint/htmlhint-action@v2
+        with:
+          target_pattern: 'src/index.html'
+
+      - name: 5. Validar Footer Obrigatório
+        run: |
+          if grep -i "<footer>.*Pedro Henrique.*</footer>" src/index.html; then
+            echo "✅ Footer obrigatório detectado!"
+          else
+            echo "❌ ERRO: O footer com o nome do aluno não foi encontrado!"
+            exit 1
+          fi
+
+      - name: 6. Relatório de Auditoria
+        if: success()
+        run: echo "O código do aluno PEDRO HENRIQUE foi auditado, está seguindo as normas corretas e está pronto para o deploy!"
